@@ -12,9 +12,10 @@ body {
 /* Root scale: the whole display sizes off this, adapting to the source box.
    Fallback path: viewport units. The container-query path below wins where
    supported (Chrome 105+, safe on OBS Chromium 127). Proportional to the
-   source box: the pill fills ~80% of the constraining side (measured pill
-   aspect: 4.0 width/font, 1.32 height/font); no upper cap, so wide sources
-   scale the pill up instead of pinning it small. */
+   source box with no upper cap, so wide sources scale the pill up instead
+   of pinning it small. Measured pill aspect: 4.0 width/font, 1.32
+   height/font; coefficients fill ~88% of the width / ~79% of the height of
+   the constraining side. */
 .widget {
   position: relative;
   width: 100vw;
@@ -22,7 +23,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: max(14px, min(20vw, 60vh));
+  font-size: max(14px, min(22vw, 60vh));
 }
 
 /* Container-query scaling: html is the size container (viewport-sized, like
@@ -38,7 +39,7 @@ html {
 
 @supports (container-type: size) {
   .widget {
-    font-size: max(14px, min(20cqw, 60cqb));
+    font-size: max(14px, min(22cqw, 60cqb));
   }
 }
 
