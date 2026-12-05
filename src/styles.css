@@ -24,9 +24,13 @@ body {
 
 /* Container-query scaling: html is the size container (viewport-sized, like
    the source box), so cqw/cqb resolve against the Browser Source dimensions
-   instead of the viewport. vmin stays as the @supports fallback. */
+   instead of the viewport. vmin stays as the @supports fallback.
+   The explicit size is required: size containment would otherwise collapse
+   html's auto height to zero and cqb to 0. */
 html {
   container-type: size;
+  width: 100vw;
+  height: 100vh;
 }
 
 @supports (container-type: size) {
