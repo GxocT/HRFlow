@@ -40,15 +40,14 @@ export default function App() {
   return (
     <div className="widget" onClick={openPanel}>
       <Widget bpm={bpm} status={status} />
-      {panelOpen && (
-        <div className="settings-overlay">
-          <SettingsPanel
-            settings={settings}
-            onSave={handleSave}
-            onClose={() => setPanelOpen(false)}
-          />
-        </div>
-      )}
+      {/* Always mounted so the native dialog can animate its exit;
+          visibility is driven by the `open` prop (showModal/close). */}
+      <SettingsPanel
+        settings={settings}
+        onSave={handleSave}
+        onClose={() => setPanelOpen(false)}
+        open={panelOpen}
+      />
       {hintVisible && !panelOpen && (
         <div className="hint">Click to open settings</div>
       )}

@@ -94,15 +94,8 @@ body {
   text-transform: uppercase;
 }
 
-/* Settings overlay: sits on top of the still-visible widget. */
-.settings-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+/* Settings panel: native modal <dialog> in the top layer; the backdrop is
+   rendered by ::backdrop, focus containment and Esc come from the platform. */
 .settings-panel {
   box-sizing: border-box;
   max-width: 100%;
@@ -113,11 +106,39 @@ body {
   font-family: 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
   padding: 16px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: min(320px, 100%);
+}
+
+.settings-panel::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Panel enter/exit animation (Chrome 117+: @starting-style + allow-discrete).
+   Gated behind no-preference; unsupported browsers just open/close instantly. */
+@media (prefers-reduced-motion: no-preference) {
+  .settings-panel {
+    opacity: 0;
+    transition:
+      opacity 150ms ease,
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+
+  .settings-panel[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .settings-panel[open] {
+      opacity: 0;
+    }
+  }
 }
 
 .settings-panel h2 {
@@ -142,8 +163,23 @@ body {
   font-size: 13px;
 }
 
-.settings-panel input.invalid {
+.settings-panel input.invalid,
+.settings-panel input:user-invalid {
   border-color: #e5484d;
+}
+
+/* Screen-reader-only utility: announced via its live region, never visible. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .settings-error {

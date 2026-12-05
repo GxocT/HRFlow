@@ -50,3 +50,17 @@ export function saveSettings(settings: Settings): void {
     // storage unavailable — settings stay in memory for this session
   }
 }
+
+/**
+ * Endpoint validity predicate: a syntactically parseable URL.
+ * Kept as the single source of truth for settings validation.
+ */
+export function isValidEndpoint(value: string): boolean {
+  try {
+    // eslint-disable-next-line no-new
+    new URL(value)
+    return true
+  } catch {
+    return false
+  }
+}
