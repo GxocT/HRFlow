@@ -69,6 +69,11 @@ html {
 .hr-pill .heart {
   flex: none;
   display: block;
+  /* Identity base + centered pivot for the heartbeat scale animation
+     (individual-transform-properties guide): keeps the stacking context
+     stable and the pulse centered on the heart. */
+  scale: 1;
+  transform-origin: 50% 50%;
 }
 
 .bpm {
@@ -106,6 +111,13 @@ html {
       opacity 250ms ease,
       color 250ms ease;
   }
+
+  /* Heartbeat: runs only when the setting is enabled (data-heartbeat="on"
+     on the widget root, from settings) and motion is allowed. One pulse per
+     second — far below the three-flashes threshold. */
+  .widget[data-heartbeat="on"] .hr-pill .heart {
+    animation: heartbeat 1s ease-in-out infinite;
+  }
 }
 
 @keyframes pulse {
@@ -115,6 +127,30 @@ html {
   }
   50% {
     opacity: 0.8;
+  }
+}
+
+/* Heartbeat: one gentle double thump per 1s cycle — scale-only, so the
+   animation stays on the compositor. Fixed 1 Hz, independent of the BPM
+   value; applied only where motion is allowed and the setting is enabled. */
+@keyframes heartbeat {
+  0% {
+    scale: 1;
+  }
+  18% {
+    scale: 1.08;
+  }
+  36% {
+    scale: 0.99;
+  }
+  54% {
+    scale: 1.05;
+  }
+  70% {
+    scale: 1;
+  }
+  100% {
+    scale: 1;
   }
 }
 
@@ -285,6 +321,30 @@ html {
   border: 1px solid #555;
   border-radius: 6px;
   forced-color-adjust: none;
+}
+
+/* Heartbeat toggle: native checkbox kept native (Modern Web Guidance
+   `checkbox` guide) — row layout, accent tint; the generic text-input
+   styling is reset so the native indicator renders cleanly. Scoped under
+   .settings-panel to outrank the generic `label`/`input` rules. */
+.settings-panel .heartbeat-field {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.settings-panel .heartbeat-field input[type="checkbox"] {
+  accent-color: var(--heart-color);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  inline-size: 1.15em;
+  block-size: 1.15em;
+  cursor: pointer;
 }
 
 /* Screen-reader-only utility: announced via its live region, never visible. */

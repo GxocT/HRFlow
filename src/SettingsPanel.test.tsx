@@ -128,6 +128,7 @@ describe('SettingsPanel accessible validation', () => {
     expect(onSave).toHaveBeenCalledWith({
       endpoint: SETTINGS.endpoint,
       format: 'json',
+      heartbeat: true,
     })
   })
 
@@ -138,7 +139,11 @@ describe('SettingsPanel accessible validation', () => {
     fireEvent.change(input, { target: { value: '  http://example.com/bpm  ' } })
     fireEvent.click(screen.getByText('Apply'))
 
-    expect(onSave).toHaveBeenCalledWith({ endpoint: 'http://example.com/bpm', format: 'text' })
+    expect(onSave).toHaveBeenCalledWith({
+      endpoint: 'http://example.com/bpm',
+      format: 'text',
+      heartbeat: true,
+    })
     const region = document.querySelector('p.visually-hidden[role="status"]')
     expect(region?.textContent).toBe('Settings applied')
     expect(onClose).not.toHaveBeenCalled()
@@ -185,6 +190,7 @@ describe('SettingsPanel backdrop color', () => {
       endpoint: SETTINGS.endpoint,
       format: 'text',
       backdrop: '#ff0000',
+      heartbeat: true,
     })
   })
 
@@ -193,6 +199,55 @@ describe('SettingsPanel backdrop color', () => {
     const { onSave } = renderPanel()
     fireEvent.change(screen.getByLabelText('Hex'), { target: { value: '' } })
     fireEvent.click(screen.getByText('Apply'))
-    expect(onSave).toHaveBeenCalledWith({ endpoint: SETTINGS.endpoint, format: 'text' })
+    expect(onSave).toHaveBeenCalledWith({
+      endpoint: SETTINGS.endpoint,
+      format: 'text',
+      heartbeat: true,
+    })
+  })
+})
+
+describe('SettingsPanel heartbeat toggle', () => {
+  it('renders the checkbox checked by default (legacy settings without the field)', () => {
+    renderPanel()
+    const box = screen.getByLabelText('Heartbeat animation') as HTMLInputElement
+    expect(box.type).toBe('checkbox')
+    expect(box.checked).toBe(true)
+  })
+
+  it('renders the checkbox unchecked when heartbeat is stored off', () => {
+    renderPanel({ settings: { ...SETTINGS, heartbeat: false } })
+    const box = screen.getByLabelText('Heartbeat animation') as HTMLInputElement
+    expect(box.checked).toBe(false)
+  })
+
+  it('saves the toggled-off value on Apply', () => {
+    vi.useFakeTimers()
+    const { onSave } = renderPanel()
+    const box = screen.getByLabelText('Heartbeat animation') as HTMLInputElement
+    fireEvent.click(box)
+    expect(box.checked).toBe(false)
+
+    fireEvent.click(screen.getByText('Apply'))
+    expect(onSave).toHaveBeenCalledWith({
+      endpoint: SETTINGS.endpoint,
+      format: 'text',
+      heartbeat: false,
+    })
+  })
+
+  it('saves the toggled-on value when re-enabled and applied', () => {
+    vi.useFakeTimers()
+    const { onSave } = renderPanel({ settings: { ...SETTINGS, heartbeat: false } })
+    const box = screen.getByLabelText('Heartbeat animation') as HTMLInputElement
+    fireEvent.click(box)
+    expect(box.checked).toBe(true)
+
+    fireEvent.click(screen.getByText('Apply'))
+    expect(onSave).toHaveBeenCalledWith({
+      endpoint: SETTINGS.endpoint,
+      format: 'text',
+      heartbeat: true,
+    })
   })
 })

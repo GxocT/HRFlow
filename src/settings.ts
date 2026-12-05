@@ -5,6 +5,11 @@ export interface Settings {
   format: Format
   /** Backdrop color as `#rrggbb`; absent = historical dark gradient. */
   backdrop?: string
+  /**
+   * Heartbeat animation on/off; absent or invalid = enabled, so legacy
+   * stored settings keep beating.
+   */
+  heartbeat?: boolean
 }
 
 export const DEFAULT_ENDPOINT = 'http://127.0.0.1:62151/bpm'
@@ -47,7 +52,12 @@ export function loadSettings(): Settings {
       ? normalizeHexColor(stored.backdrop)
       : undefined
 
-  return { endpoint, format, ...(backdrop !== undefined ? { backdrop } : {}) }
+  // Heartbeat defaults to enabled; anything but a stored boolean (missing,
+  // null, a string, ...) degrades to the enabled default, keeping legacy
+  // stored settings loadable.
+  const heartbeat = typeof stored.heartbeat === 'boolean' ? stored.heartbeat : true
+
+  return { endpoint, format, heartbeat, ...(backdrop !== undefined ? { backdrop } : {}) }
 }
 
 /** Persist settings; no-op when storage is unavailable. */
