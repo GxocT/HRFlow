@@ -8,14 +8,8 @@ A heart-rate overlay for OBS: a single self-contained HTML file rendered as a Br
 
 ## ✨ Features
 
-- 📡 Polls the HRLink HTTP endpoint once per second; plain-text or JSON responses, hung requests are aborted and treated as failures
-- ❤️ Three display states — live, waiting (no data yet) and stale (feed lost, last value kept) — each visually distinct
-- 🗣️ State transitions announced through a single polite live region; routine per-second value updates stay silent
-- 🎨 Configurable pill backdrop: hex field with a live preview of the derived two-stop gradient at fixed 78% opacity, plus a solid outline derived from the same color; unset keeps the historical dark gradient
-- 🖥️ Scales with the Browser Source dimensions via container queries (viewport-unit fallback), transparent background for a clean overlay
-- 🌙 Honors the reduced-motion preference; nothing flashes
-- ⚙️ Settings panel as a native modal dialog (focus contained, Escape closes it) opened from OBS Interact; settings persist across reloads
-- 🧪 Demo mode without a sensor: `?demo=1` cycles 95→105 BPM
+- 📡 Fetches BPM over HTTP — plain-text or JSON responses
+- 🎨 Customizable pill color — backdrop and outline derived from your pick
 
 ## 🚀 Usage
 
@@ -30,11 +24,9 @@ To uninstall, remove the Browser Source; widget settings live in the source's lo
 > [!NOTE]
 > Please open an issue if you run into a problem or find a bug — native popup widgets (color pickers, dropdowns) do not render in OBS's embedded browser, so every control here is in-page.
 
-## 📡 Data Sources
+## 📡 Data Source
 
-### HRLink 🌐
-
-Polls the configured HTTP endpoint and reads the heart rate from the response body. Either format works — a plain number:
+Polls any HTTP endpoint and reads the BPM from the response body — a plain number:
 
 ```
 72
@@ -46,7 +38,7 @@ or a JSON object with a `bpm` field:
 {"bpm": 72}
 ```
 
-The default endpoint is HRLink's `http://127.0.0.1:62151/bpm`. Override it per load with `?server=`, or change it in the settings panel; the choice persists. When the feed is unreachable the last value is kept and marked stale, and the poll timeout aborts hung requests so a stalled server cannot freeze the loop.
+Default endpoint: `http://127.0.0.1:62151/bpm` (HRLink). Override it per load with `?server=` or change it in the settings panel.
 
 ## ⚙️ Configuration
 
@@ -63,16 +55,6 @@ URL parameters:
 | Parameter  | What it does                                                       |
 |------------|---------------------------------------------------------------------|
 | `?server=` | Endpoint override for this load, ahead of the stored setting.     |
-| `?demo=1`  | Demo feed (95→105 BPM, 0.2 s tick) — no sensor required.          |
-
-## 🔧 Building
-
-```bash
-npm install
-npm run dev     # local development
-npm run build   # single self-contained dist/index.html (vite-plugin-singlefile)
-npm run test    # unit + component tests
-```
 
 ---
 
