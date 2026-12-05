@@ -1,0 +1,4 @@
+# Private: agent & spec files are local-only, never commit
+agents.md
+openspec/
+opencode.json
