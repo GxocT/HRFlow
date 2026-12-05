@@ -30,21 +30,30 @@ export function parseBpmJson(body: string): number | null {
 
 export interface FeedState {
   bpm: number | null
+  status: FeedStatus
 }
+
+/** waiting: no value yet; live: last poll ok; stale: value retained, latest poll failed. */
+export type FeedStatus = 'waiting' | 'live' | 'stale'
 
 /**
  * Poll the HR endpoint once per second and keep the latest parsed BPM.
  * On any fetch/network/HTTP/parse error the last value is retained and
  * polling continues; no value is invented before the first success.
+ * Status tracks feed health: waiting -> live on first success,
+ * stale when a poll fails while a value is retained, live again on recovery.
  */
 export function useHrFeed(endpoint: string, format: Format): FeedState {
   const [bpm, setBpm] = useState<number | null>(null)
+  const [status, setStatus] = useState<FeedStatus>('waiting')
 
   useEffect(() => {
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    let hasValue = false
 
     async function poll(): Promise<void> {
+      let ok = false
       try {
         const init =
           format === 'json'
@@ -54,12 +63,20 @@ export function useHrFeed(endpoint: string, format: Format): FeedState {
         if (res.ok) {
           const body = await res.text()
           const value = format === 'json' ? parseBpmJson(body) : parseBpmText(body)
-          if (value !== null && !cancelled) {
-            setBpm(value)
+          if (value !== null) {
+            ok = true
+            hasValue = true
+            if (!cancelled) {
+              setBpm(value)
+              setStatus('live')
+            }
           }
         }
       } catch {
         // network / server error — retain last value, keep polling
+      }
+      if (!ok && !cancelled) {
+        setStatus(hasValue ? 'stale' : 'waiting')
       }
       if (!cancelled) {
         timer = setTimeout(poll, 1000)
@@ -73,5 +90,5 @@ export function useHrFeed(endpoint: string, format: Format): FeedState {
     }
   }, [endpoint, format])
 
-  return { bpm }
+  return { bpm, status }
 }
