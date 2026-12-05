@@ -54,6 +54,9 @@ body {
   min-width: 3ch;
   text-align: center;
   text-shadow: 0 0.02em 0.06em rgba(0, 0, 0, 0.6);
+  /* Optical alignment: glyph ink sits low in the line box; lift it so the
+     ink center matches the heart's visual center (measured: ~0.06em). */
+  transform: translateY(-0.06em);
 }
 
 /* Waiting: pulsing placeholder until the first value. */
