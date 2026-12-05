@@ -1,0 +1,82 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.widget {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hr-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bpm {
+  color: #fff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 64px;
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.settings-panel {
+  background: rgba(20, 20, 24, 0.92);
+  color: #eee;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  padding: 16px 20px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 320px;
+}
+
+.settings-panel h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.settings-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.settings-panel input,
+.settings-panel select {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a1e;
+  color: #eee;
+  font-size: 13px;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.settings-actions button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #2a2a30;
+  color: #eee;
+  cursor: pointer;
+}
+
+.settings-actions button:hover {
+  background: #3a3a42;
+}
