@@ -43,21 +43,26 @@ html {
   }
 }
 
-/* Contrast pill: semi-opaque backdrop + light outline, readable on any video. */
+/* Contrast pill: semi-opaque backdrop gradient, readable on any video. */
 .hr-pill {
   display: flex;
   align-items: center;
   gap: 0.25em;
   padding: 0.15em 0.5em;
   border-radius: 999px;
+  /* Backdrop color wiring: --pill-top/--pill-bot are set on the widget root
+     from the stored color; the fallback keeps the historical dark gradient
+     byte-identical when no color is configured. */
   background: linear-gradient(
     180deg,
-    rgba(38, 38, 46, 0.78),
-    rgba(12, 12, 16, 0.78)
+    var(--pill-top, rgba(38, 38, 46, 0.78)),
+    var(--pill-bot, rgba(12, 12, 16, 0.78))
   );
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  /* Outline follows the chosen backdrop color as a solid ring
+     (--pill-border from the root); neutral grey when no color is set. */
+  border: 1px solid var(--pill-border, #5f5f66);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
@@ -218,7 +223,7 @@ html {
   padding: 0;
 }
 
-.format-label {
+.field-label {
   font-size: 13px;
 }
 
@@ -241,6 +246,45 @@ html {
   background: #3a3a42;
   border-color: #7a7a86;
   color: #fff;
+}
+
+/* Backdrop color input: hex field + live preview. Native popups
+   (input[type=color] bubble) do not render in OBS's CEF Interact window. */
+.color-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.cp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cp-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Live preview of the derived pill gradient; color is the content here. */
+.cp-preview {
+  flex: none;
+  width: 56px;
+  height: 24px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  forced-color-adjust: none;
 }
 
 /* Screen-reader-only utility: announced via its live region, never visible. */

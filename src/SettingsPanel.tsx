@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { isValidEndpoint, type Format, type Settings } from './settings'
+import ColorPicker from './ColorPicker'
+import {
+  isValidEndpoint,
+  isValidHexColor,
+  normalizeHexColor,
+  type Format,
+  type Settings,
+} from './settings'
 
 interface Props {
   settings: Settings
@@ -20,6 +27,7 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
   const endpointRef = useRef<HTMLInputElement>(null)
   const [endpoint, setEndpoint] = useState(settings.endpoint)
   const [format, setFormat] = useState<Format>(settings.format)
+  const [color, setColor] = useState(settings.backdrop ?? '')
   const [error, setError] = useState<string | null>(null)
   const [applied, setApplied] = useState(false)
 
@@ -43,16 +51,38 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
       setApplied(false)
       return
     }
+    // Empty hex = "unset": keep the historical dark gradient (no key stored).
+    const trimmedColor = color.trim()
+    if (trimmedColor !== '' && !isValidHexColor(trimmedColor)) {
+      setError('Invalid color')
+      setApplied(false)
+      return
+    }
     setError(null)
     setApplied(true)
-    onSave({ endpoint: trimmed, format })
+    onSave({
+      endpoint: trimmed,
+      format,
+      ...(trimmedColor !== '' ? { backdrop: normalizeHexColor(trimmedColor) } : {}),
+    })
     // brief visible confirmation before closing
     window.setTimeout(onClose, 700)
+  }
+
+  function handleColorChange(value: string) {
+    setColor(value)
+    setError(null)
+    setApplied(false)
   }
 
   // Single polite live region: announces validation errors and apply results
   // only (never on open, never routine changes).
   const announcement = error ?? (applied ? 'Settings applied' : '')
+
+  // Each field keeps its own error identity so aria-describedby points at the
+  // paragraph that actually explains the failure.
+  const endpointError = error === 'Invalid server URL'
+  const colorError = error === 'Invalid color'
 
   return (
     <dialog
@@ -73,7 +103,7 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
         <input
           ref={endpointRef}
           type="text"
-          className={error ? 'invalid' : undefined}
+          className={endpointError ? 'invalid' : undefined}
           value={endpoint}
           onChange={(e) => {
             setEndpoint(e.target.value)
@@ -81,12 +111,12 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
             setApplied(false)
           }}
           placeholder="http://127.0.0.1:62151/bpm"
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? 'settings-endpoint-error' : undefined}
+          aria-invalid={endpointError ? true : undefined}
+          aria-describedby={endpointError ? 'settings-endpoint-error' : undefined}
         />
       </label>
       <div className="format-group" role="group" aria-label="Response format">
-        <span className="format-label">Format</span>
+        <span className="field-label">Format</span>
         <div className="format-toggle">
           <button
             type="button"
@@ -110,8 +140,22 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
           </button>
         </div>
       </div>
-      {error && (
+      <div className="color-group" role="group" aria-label="Backdrop color">
+        <span className="field-label">Backdrop color</span>
+        <ColorPicker
+          value={color}
+          onChange={handleColorChange}
+          invalid={colorError}
+          errorId="settings-color-error"
+        />
+      </div>
+      {endpointError && (
         <p className="settings-error" id="settings-endpoint-error">
+          {error}
+        </p>
+      )}
+      {colorError && (
+        <p className="settings-error" id="settings-color-error">
           {error}
         </p>
       )}

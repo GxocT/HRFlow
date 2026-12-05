@@ -19,6 +19,9 @@ const closeSpy = vi.fn(function (this: HTMLDialogElement) {
 beforeAll(() => {
   ;(HTMLDialogElement.prototype as { showModal?: unknown }).showModal = showModal
   ;(HTMLDialogElement.prototype as { close?: unknown }).close = closeSpy
+  // jsdom ships no canvas implementation; the color picker guards on a null
+  // context, so stub it to keep the "not implemented" noise out of output.
+  ;(HTMLCanvasElement.prototype as { getContext?: unknown }).getContext = () => null
 })
 
 afterEach(() => {
@@ -142,5 +145,54 @@ describe('SettingsPanel accessible validation', () => {
 
     vi.advanceTimersByTime(700)
     expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('SettingsPanel backdrop color', () => {
+  it('renders the custom picker and no native color input', () => {
+    renderPanel()
+    expect(document.querySelector('input[type="color"]')).toBeNull()
+    expect(screen.getByLabelText('Hex')).not.toBeNull()
+  })
+
+  it('flags an invalid hex color on Apply with its own error identity', () => {
+    const { onSave } = renderPanel()
+    const input = screen.getByLabelText('Hex')
+    fireEvent.change(input, { target: { value: 'red' } })
+    fireEvent.click(screen.getByText('Apply'))
+
+    expect(screen.getByText('Invalid color', { selector: '.settings-error' })).not.toBeNull()
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    expect(input.getAttribute('aria-describedby')).toBe('settings-color-error')
+    expect(document.getElementById('settings-color-error')?.textContent).toBe('Invalid color')
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
+  it('announces the color error through the single polite live region', () => {
+    renderPanel()
+    fireEvent.change(screen.getByLabelText('Hex'), { target: { value: 'nope' } })
+    fireEvent.click(screen.getByText('Apply'))
+    const region = document.querySelector('p.visually-hidden[role="status"]')
+    expect(region?.textContent).toBe('Invalid color')
+  })
+
+  it('applies a normalized backdrop color', () => {
+    vi.useFakeTimers()
+    const { onSave } = renderPanel()
+    fireEvent.change(screen.getByLabelText('Hex'), { target: { value: ' #FF0000 ' } })
+    fireEvent.click(screen.getByText('Apply'))
+    expect(onSave).toHaveBeenCalledWith({
+      endpoint: SETTINGS.endpoint,
+      format: 'text',
+      backdrop: '#ff0000',
+    })
+  })
+
+  it('omits the backdrop when the hex field is empty (historical default)', () => {
+    vi.useFakeTimers()
+    const { onSave } = renderPanel()
+    fireEvent.change(screen.getByLabelText('Hex'), { target: { value: '' } })
+    fireEvent.click(screen.getByText('Apply'))
+    expect(onSave).toHaveBeenCalledWith({ endpoint: SETTINGS.endpoint, format: 'text' })
   })
 })
