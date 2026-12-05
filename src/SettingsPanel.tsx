@@ -28,6 +28,7 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
   const [endpoint, setEndpoint] = useState(settings.endpoint)
   const [format, setFormat] = useState<Format>(settings.format)
   const [color, setColor] = useState(settings.backdrop ?? '')
+  const [heartbeat, setHeartbeat] = useState(settings.heartbeat ?? true)
   const [error, setError] = useState<string | null>(null)
   const [applied, setApplied] = useState(false)
 
@@ -63,6 +64,7 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
     onSave({
       endpoint: trimmed,
       format,
+      heartbeat,
       ...(trimmedColor !== '' ? { backdrop: normalizeHexColor(trimmedColor) } : {}),
     })
     // brief visible confirmation before closing
@@ -149,6 +151,19 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
           errorId="settings-color-error"
         />
       </div>
+      {/* Heartbeat on/off: native checkbox (no popup widgets), label-wrapped
+          so the text is its accessible name. */}
+      <label className="heartbeat-field">
+        Heartbeat animation
+        <input
+          type="checkbox"
+          checked={heartbeat}
+          onChange={(e) => {
+            setHeartbeat(e.target.checked)
+            setApplied(false)
+          }}
+        />
+      </label>
       {endpointError && (
         <p className="settings-error" id="settings-endpoint-error">
           {error}

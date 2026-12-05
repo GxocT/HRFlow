@@ -53,7 +53,12 @@ export default function App() {
     : undefined
 
   return (
-    <div className="widget" onClick={openPanel} style={rootStyle}>
+    <div
+      className="widget"
+      onClick={openPanel}
+      style={rootStyle}
+      data-heartbeat={settings.heartbeat === false ? 'off' : 'on'}
+    >
       <Widget bpm={bpm} status={status} />
       {/* Always mounted so the native dialog can animate its exit;
           visibility is driven by the `open` prop (showModal/close). */}
