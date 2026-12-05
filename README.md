@@ -8,8 +8,8 @@ A heart-rate overlay for OBS: a single self-contained HTML file rendered as a Br
 
 ## ✨ Features
 
-- 🎨 Customizable pill color — backdrop and outline derived from your pick
 - 📡 Fetches BPM over HTTP — plain-text or JSON responses
+- 🎨 Customizable pill color — backdrop and outline derived from your pick
 
 ## 🚀 Usage
 
