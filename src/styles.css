@@ -9,7 +9,9 @@ body {
   background: transparent;
 }
 
-/* Root scale: the whole display sizes off this, adapting to the source box. */
+/* Root scale: the whole display sizes off this, adapting to the source box.
+   Fallback path: viewport units (vmin). The container-query path below wins
+   where supported (Chrome 105+, safe on OBS Chromium 127). */
 .widget {
   position: relative;
   width: 100vw;
@@ -18,6 +20,19 @@ body {
   align-items: center;
   justify-content: center;
   font-size: clamp(14px, 22vmin, 72px);
+}
+
+/* Container-query scaling: html is the size container (viewport-sized, like
+   the source box), so cqw/cqb resolve against the Browser Source dimensions
+   instead of the viewport. vmin stays as the @supports fallback. */
+html {
+  container-type: size;
+}
+
+@supports (container-type: size) {
+  .widget {
+    font-size: clamp(14px, min(22cqw, 22cqb), 72px);
+  }
 }
 
 /* Contrast pill: semi-opaque backdrop + light outline, readable on any video. */
@@ -59,10 +74,25 @@ body {
   transform: translateY(-0.06em);
 }
 
-/* Waiting: pulsing placeholder until the first value. */
+/* Waiting: dimmed placeholder until the first value. The pulse below only
+   runs when the user has no reduced-motion preference. */
 .bpm.waiting {
   opacity: 0.6;
-  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bpm.waiting {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  /* State-transition motion: opacity/color only, subtle and slow. Value
+     ticks are never animated; nothing approaches 3 Hz flashing. */
+  .hr-pill .bpm,
+  .stale-tag {
+    transition:
+      opacity 250ms ease,
+      color 250ms ease;
+  }
 }
 
 @keyframes pulse {
@@ -88,7 +118,9 @@ body {
   background: rgba(255, 255, 255, 0.18);
   color: rgba(255, 255, 255, 0.85);
   font-family: 'Segoe UI', system-ui, sans-serif;
-  font-size: 0.22em;
+  /* Legibility floor: proportional 0.22em would degrade to ~3-4px on small
+     source sizes; never shrink below a readable 10px. */
+  font-size: max(0.22em, 10px);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
