@@ -24,11 +24,9 @@ To uninstall, remove the Browser Source; widget settings live in the source's lo
 > [!NOTE]
 > Please open an issue if you run into a problem or find a bug — native popup widgets (color pickers, dropdowns) do not render in OBS's embedded browser, so every control here is in-page.
 
-## 📡 Data Sources
+## 📡 Data Source
 
-### HRLink 🌐
-
-Polls the configured HTTP endpoint and reads the heart rate from the response body. Either format works — a plain number:
+Polls any HTTP endpoint and reads the BPM from the response body — a plain number:
 
 ```
 72
@@ -40,7 +38,7 @@ or a JSON object with a `bpm` field:
 {"bpm": 72}
 ```
 
-The default endpoint is HRLink's `http://127.0.0.1:62151/bpm`. Override it per load with `?server=`, or change it in the settings panel; the choice persists. When the feed is unreachable the last value is kept and marked stale, and the poll timeout aborts hung requests so a stalled server cannot freeze the loop.
+Default endpoint: `http://127.0.0.1:62151/bpm` (HRLink). Override it per load with `?server=` or change it in the settings panel.
 
 ## ⚙️ Configuration
 
@@ -57,15 +55,6 @@ URL parameters:
 | Parameter  | What it does                                                       |
 |------------|---------------------------------------------------------------------|
 | `?server=` | Endpoint override for this load, ahead of the stored setting.     |
-
-## 🔧 Building
-
-```bash
-npm install
-npm run dev     # local development
-npm run build   # single self-contained dist/index.html (vite-plugin-singlefile)
-npm run test    # unit + component tests
-```
 
 ---
 
