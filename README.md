@@ -1,4 +1,4 @@
-# HR Widget
+# HRFlow
 
 <img src="https://img.shields.io/badge/OBS%20Browser%20Source-32.2.2%20%2F%20Chromium%20127-1f6feb?style=for-the-badge" align="right"> <img src="https://img.shields.io/badge/build-single%20HTML%20file-brightgreen?style=for-the-badge" align="right">
 
