@@ -27,12 +27,20 @@ body {
   gap: 0.25em;
   padding: 0.15em 0.5em;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  border: 0.03em solid rgba(255, 255, 255, 0.85);
+  background: linear-gradient(
+    180deg,
+    rgba(38, 38, 46, 0.78),
+    rgba(12, 12, 16, 0.78)
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
 .hr-pill .heart {
   flex: none;
+  display: block;
 }
 
 .bpm {
@@ -40,7 +48,11 @@ body {
   font-family: 'Segoe UI', system-ui, sans-serif;
   font-size: 1em;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1;
+  /* Stable width across 2-3 digit values: no layout jump at the 100 boundary. */
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+  text-align: center;
   text-shadow: 0 0.02em 0.06em rgba(0, 0, 0, 0.6);
 }
 
