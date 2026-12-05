@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadSettings, saveSettings, type Settings } from './settings'
-import { useHrFeed } from './feed'
+import { useDemoFeed, useHrFeed } from './feed'
 import SettingsPanel from './SettingsPanel'
 import Widget from './Widget'
 
@@ -8,7 +8,10 @@ export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings)
   const [panelOpen, setPanelOpen] = useState(false)
   const [hintVisible, setHintVisible] = useState(false)
-  const { bpm, status } = useHrFeed(settings.endpoint, settings.format)
+  const demo = new URLSearchParams(window.location.search).get('demo') === '1'
+  const hrFeed = useHrFeed(settings.endpoint, settings.format, !demo)
+  const demoFeed = useDemoFeed(demo)
+  const { bpm, status } = demo ? demoFeed : hrFeed
 
   // The hint only makes sense when the page receives pointer events,
   // i.e. OBS "Interact" is open. On air no mouse events arrive.

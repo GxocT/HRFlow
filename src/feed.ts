@@ -43,11 +43,16 @@ export type FeedStatus = 'waiting' | 'live' | 'stale'
  * Status tracks feed health: waiting -> live on first success,
  * stale when a poll fails while a value is retained, live again on recovery.
  */
-export function useHrFeed(endpoint: string, format: Format): FeedState {
+export function useHrFeed(
+  endpoint: string,
+  format: Format,
+  enabled = true,
+): FeedState {
   const [bpm, setBpm] = useState<number | null>(null)
   const [status, setStatus] = useState<FeedStatus>('waiting')
 
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
     let hasValue = false
@@ -91,4 +96,29 @@ export function useHrFeed(endpoint: string, format: Format): FeedState {
   }, [endpoint, format])
 
   return { bpm, status }
+}
+
+/**
+ * Demo feed: cycles 95..105..95 with a 200ms tick, step 1.
+ * Used to exercise digit-width stability across the 100 boundary.
+ * Always calls hooks unconditionally; inactive when `active` is false.
+ */
+export function useDemoFeed(active: boolean): FeedState {
+  const [bpm, setBpm] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!active) return
+    let value = 95
+    let dir = 1
+    setBpm(value)
+    const id = setInterval(() => {
+      value += dir
+      if (value >= 105) dir = -1
+      else if (value <= 95) dir = 1
+      setBpm(value)
+    }, 200)
+    return () => clearInterval(id)
+  }, [active])
+
+  return { bpm, status: active ? 'live' : 'waiting' }
 }
