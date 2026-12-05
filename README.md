@@ -8,14 +8,8 @@ A heart-rate overlay for OBS: a single self-contained HTML file rendered as a Br
 
 ## ✨ Features
 
-- 📡 Polls the HRLink HTTP endpoint once per second; plain-text or JSON responses, hung requests are aborted and treated as failures
-- ❤️ Three display states — live, waiting (no data yet) and stale (feed lost, last value kept) — each visually distinct
-- 🗣️ State transitions announced through a single polite live region; routine per-second value updates stay silent
-- 🎨 Configurable pill backdrop: hex field with a live preview of the derived two-stop gradient at fixed 78% opacity, plus a solid outline derived from the same color; unset keeps the historical dark gradient
-- 🖥️ Scales with the Browser Source dimensions via container queries (viewport-unit fallback), transparent background for a clean overlay
-- 🌙 Honors the reduced-motion preference; nothing flashes
-- ⚙️ Settings panel as a native modal dialog (focus contained, Escape closes it) opened from OBS Interact; settings persist across reloads
-- 🧪 Demo mode without a sensor: `?demo=1` cycles 95→105 BPM
+- 🎨 Customizable pill color — backdrop and outline derived from your pick
+- 📡 Fetches BPM over HTTP — plain-text or JSON responses
 
 ## 🚀 Usage
 
@@ -63,7 +57,6 @@ URL parameters:
 | Parameter  | What it does                                                       |
 |------------|---------------------------------------------------------------------|
 | `?server=` | Endpoint override for this load, ahead of the stored setting.     |
-| `?demo=1`  | Demo feed (95→105 BPM, 0.2 s tick) — no sensor required.          |
 
 ## 🔧 Building
 
