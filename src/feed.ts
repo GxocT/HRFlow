@@ -37,9 +37,18 @@ export interface FeedState {
 export type FeedStatus = 'waiting' | 'live' | 'stale'
 
 /**
+ * Poll timeout (ms): a request that has not completed within this window is
+ * aborted and treated as a failed poll, so a stalled server cannot freeze the
+ * loop. Comfortably above the 1s cadence. AbortSignal.timeout is Chrome 103+,
+ * safe on OBS Chromium 127.
+ */
+export const FETCH_TIMEOUT_MS = 4000
+
+/**
  * Poll the HR endpoint once per second and keep the latest parsed BPM.
- * On any fetch/network/HTTP/parse error the last value is retained and
- * polling continues; no value is invented before the first success.
+ * On any fetch/network/HTTP/parse error (including an aborted hung request)
+ * the last value is retained and polling continues; no value is invented
+ * before the first success.
  * Status tracks feed health: waiting -> live on first success,
  * stale when a poll fails while a value is retained, live again on recovery.
  */
@@ -47,6 +56,7 @@ export function useHrFeed(
   endpoint: string,
   format: Format,
   enabled = true,
+  timeoutMs = FETCH_TIMEOUT_MS,
 ): FeedState {
   const [bpm, setBpm] = useState<number | null>(null)
   const [status, setStatus] = useState<FeedStatus>('waiting')
@@ -60,10 +70,11 @@ export function useHrFeed(
     async function poll(): Promise<void> {
       let ok = false
       try {
-        const init =
-          format === 'json'
-            ? { headers: { Accept: 'application/json' } }
-            : undefined
+        const init: RequestInit = {
+          // Abort a hung request so a stalled server cannot freeze polling.
+          signal: AbortSignal.timeout(timeoutMs),
+          ...(format === 'json' ? { headers: { Accept: 'application/json' } } : {}),
+        }
         const res = await fetch(endpoint, init)
         if (res.ok) {
           const body = await res.text()
@@ -78,7 +89,7 @@ export function useHrFeed(
           }
         }
       } catch {
-        // network / server error — retain last value, keep polling
+        // network / server error / aborted timeout — retain last value, keep polling
       }
       if (!ok && !cancelled) {
         setStatus(hasValue ? 'stale' : 'waiting')

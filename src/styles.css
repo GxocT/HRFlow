@@ -9,7 +9,13 @@ body {
   background: transparent;
 }
 
-/* Root scale: the whole display sizes off this, adapting to the source box. */
+/* Root scale: the whole display sizes off this, adapting to the source box.
+   Fallback path: viewport units. The container-query path below wins where
+   supported (Chrome 105+, safe on OBS Chromium 127). Proportional to the
+   source box with no upper cap, so wide sources scale the pill up instead
+   of pinning it small. Measured pill aspect: 4.0 width/font, 1.32
+   height/font; coefficients fill ~88% of the width / ~79% of the height of
+   the constraining side. */
 .widget {
   position: relative;
   width: 100vw;
@@ -17,7 +23,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(14px, 22vmin, 72px);
+  font-size: max(14px, min(22vw, 60vh));
+}
+
+/* Container-query scaling: html is the size container (viewport-sized, like
+   the source box), so cqw/cqb resolve against the Browser Source dimensions
+   instead of the viewport. vmin stays as the @supports fallback.
+   The explicit size is required: size containment would otherwise collapse
+   html's auto height to zero and cqb to 0. */
+html {
+  container-type: size;
+  width: 100vw;
+  height: 100vh;
+}
+
+@supports (container-type: size) {
+  .widget {
+    font-size: max(14px, min(22cqw, 60cqb));
+  }
 }
 
 /* Contrast pill: semi-opaque backdrop + light outline, readable on any video. */
@@ -59,10 +82,25 @@ body {
   transform: translateY(-0.06em);
 }
 
-/* Waiting: pulsing placeholder until the first value. */
+/* Waiting: dimmed placeholder until the first value. The pulse below only
+   runs when the user has no reduced-motion preference. */
 .bpm.waiting {
   opacity: 0.6;
-  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bpm.waiting {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  /* State-transition motion: opacity/color only, subtle and slow. Value
+     ticks are never animated; nothing approaches 3 Hz flashing. */
+  .hr-pill .bpm,
+  .stale-tag {
+    transition:
+      opacity 250ms ease,
+      color 250ms ease;
+  }
 }
 
 @keyframes pulse {
@@ -88,21 +126,16 @@ body {
   background: rgba(255, 255, 255, 0.18);
   color: rgba(255, 255, 255, 0.85);
   font-family: 'Segoe UI', system-ui, sans-serif;
-  font-size: 0.22em;
+  /* Legibility floor: proportional 0.22em would degrade to ~3-4px on small
+     source sizes; never shrink below a readable 10px. */
+  font-size: max(0.22em, 10px);
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
-/* Settings overlay: sits on top of the still-visible widget. */
-.settings-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
+/* Settings panel: native modal <dialog> in the top layer; the backdrop is
+   rendered by ::backdrop, focus containment and Esc come from the platform. */
 .settings-panel {
   box-sizing: border-box;
   max-width: 100%;
@@ -113,11 +146,39 @@ body {
   font-family: 'Segoe UI', system-ui, sans-serif;
   font-size: 14px;
   padding: 16px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: min(320px, 100%);
+}
+
+.settings-panel::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Panel enter/exit animation (Chrome 117+: @starting-style + allow-discrete).
+   Gated behind no-preference; unsupported browsers just open/close instantly. */
+@media (prefers-reduced-motion: no-preference) {
+  .settings-panel {
+    opacity: 0;
+    transition:
+      opacity 150ms ease,
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+
+  .settings-panel[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .settings-panel[open] {
+      opacity: 0;
+    }
+  }
 }
 
 .settings-panel h2 {
@@ -132,8 +193,7 @@ body {
   font-size: 13px;
 }
 
-.settings-panel input,
-.settings-panel select {
+.settings-panel input {
   padding: 6px 8px;
   border-radius: 6px;
   border: 1px solid #444;
@@ -142,8 +202,59 @@ body {
   font-size: 13px;
 }
 
-.settings-panel input.invalid {
+.settings-panel input.invalid,
+.settings-panel input:user-invalid {
   border-color: #e5484d;
+}
+
+/* Format switch: explicit toggle buttons instead of <select> — native select
+   popups do not render reliably in OBS's CEF Interact window. */
+.format-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.format-label {
+  font-size: 13px;
+}
+
+.format-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.format-toggle button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a1e;
+  color: #eee;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.format-toggle button[aria-pressed="true"] {
+  background: #3a3a42;
+  border-color: #7a7a86;
+  color: #fff;
+}
+
+/* Screen-reader-only utility: announced via its live region, never visible. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .settings-error {

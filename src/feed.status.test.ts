@@ -85,3 +85,62 @@ describe('useHrFeed status', () => {
     expect(result.current.bpm).toBe(87)
   })
 })
+
+describe('useHrFeed poll timeout', () => {
+  // Real timers: AbortSignal.timeout is native and not faked by vi timers.
+  it('aborts a hung poll, retains the value, and marks stale', async () => {
+    vi.useRealTimers()
+    let hang = false
+    const fetchMock = vi.fn(
+      (_url: string, init?: RequestInit): Promise<Response> => {
+        if (!hang) return Promise.resolve(textResponse('87\n'))
+        // Never resolves on its own; only rejects when the signal aborts.
+        return new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal
+          if (!signal) throw new Error('fetch called without an abort signal')
+          if (signal.aborted) reject(signal.reason)
+          else signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+        })
+      },
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { result } = renderHook(() => useHrFeed('http://x/bpm', 'text', true, 30))
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(result.current.status).toBe('live')
+    expect(result.current.bpm).toBe(87)
+
+    hang = true
+    // Wait past the next scheduled poll (1s) plus the 30ms timeout.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100))
+    })
+    expect(result.current.status).toBe('stale')
+    expect(result.current.bpm).toBe(87) // retained, not cleared
+
+    // The aborted poll passed an abort signal to fetch.
+    expect(fetchMock.mock.calls.every(([, init]) => (init as RequestInit).signal != null)).toBe(true)
+  })
+
+  it('stays waiting when the first poll hangs before any value', async () => {
+    vi.useRealTimers()
+    const fetchMock = vi.fn(
+      (_url: string, init?: RequestInit): Promise<Response> =>
+        new Promise<Response>((_resolve, reject) => {
+          const signal = init?.signal
+          if (!signal) throw new Error('fetch called without an abort signal')
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+        }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { result } = renderHook(() => useHrFeed('http://x/bpm', 'text', true, 30))
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 120))
+    })
+    expect(result.current.status).toBe('waiting')
+    expect(result.current.bpm).toBeNull()
+  })
+})
