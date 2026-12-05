@@ -85,13 +85,31 @@ export default function SettingsPanel({ settings, onSave, onClose, open }: Props
           aria-describedby={error ? 'settings-endpoint-error' : undefined}
         />
       </label>
-      <label>
-        Format
-        <select value={format} onChange={(e) => setFormat(e.target.value as Format)}>
-          <option value="text">plain text</option>
-          <option value="json">json</option>
-        </select>
-      </label>
+      <div className="format-group" role="group" aria-label="Response format">
+        <span className="format-label">Format</span>
+        <div className="format-toggle">
+          <button
+            type="button"
+            aria-pressed={format === 'text'}
+            onClick={() => {
+              setFormat('text')
+              setApplied(false)
+            }}
+          >
+            plain text
+          </button>
+          <button
+            type="button"
+            aria-pressed={format === 'json'}
+            onClick={() => {
+              setFormat('json')
+              setApplied(false)
+            }}
+          >
+            json
+          </button>
+        </div>
+      </div>
       {error && (
         <p className="settings-error" id="settings-endpoint-error">
           {error}

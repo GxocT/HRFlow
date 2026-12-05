@@ -109,6 +109,25 @@ describe('SettingsPanel accessible validation', () => {
     expect(region?.textContent).toBe('Invalid server URL')
   })
 
+  it('switches format via the toggle buttons and applies the choice', () => {
+    vi.useFakeTimers()
+    const { onSave } = renderPanel()
+    const jsonButton = screen.getByRole('button', { name: 'json' })
+    const textButton = screen.getByRole('button', { name: 'plain text' })
+    expect(textButton.getAttribute('aria-pressed')).toBe('true')
+    expect(jsonButton.getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.click(jsonButton)
+    expect(jsonButton.getAttribute('aria-pressed')).toBe('true')
+    expect(textButton.getAttribute('aria-pressed')).toBe('false')
+
+    fireEvent.click(screen.getByText('Apply'))
+    expect(onSave).toHaveBeenCalledWith({
+      endpoint: SETTINGS.endpoint,
+      format: 'json',
+    })
+  })
+
   it('applies a valid endpoint, announces success, and closes after confirmation', () => {
     vi.useFakeTimers()
     const { onSave, onClose } = renderPanel()

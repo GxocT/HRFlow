@@ -193,8 +193,7 @@ html {
   font-size: 13px;
 }
 
-.settings-panel input,
-.settings-panel select {
+.settings-panel input {
   padding: 6px 8px;
   border-radius: 6px;
   border: 1px solid #444;
@@ -206,6 +205,42 @@ html {
 .settings-panel input.invalid,
 .settings-panel input:user-invalid {
   border-color: #e5484d;
+}
+
+/* Format switch: explicit toggle buttons instead of <select> — native select
+   popups do not render reliably in OBS's CEF Interact window. */
+.format-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.format-label {
+  font-size: 13px;
+}
+
+.format-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.format-toggle button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #444;
+  background: #1a1a1e;
+  color: #eee;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.format-toggle button[aria-pressed="true"] {
+  background: #3a3a42;
+  border-color: #7a7a86;
+  color: #fff;
 }
 
 /* Screen-reader-only utility: announced via its live region, never visible. */
