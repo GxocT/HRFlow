@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { loadSettings, saveSettings, type Settings } from './settings'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { derivedBackdropStops, derivedBorderColor, loadSettings, saveSettings, type Settings } from './settings'
 import { useDemoFeed, useHrFeed } from './feed'
 import SettingsPanel from './SettingsPanel'
 import Widget from './Widget'
@@ -37,8 +37,23 @@ export default function App() {
     setSettings(next)
   }
 
+  // Backdrop gradient via CSS variables on the root; unset color leaves the
+  // variables undefined so .hr-pill falls back to the historical gradient.
+  // The outline rides the same channel: a solid ring derived from the chosen
+  // color (darker than the fill, lighter than the bottom stop), neutral grey
+  // when unset.
+  const backdrop = settings.backdrop
+  const stops = backdrop ? derivedBackdropStops(backdrop) : null
+  const rootStyle = stops && backdrop
+    ? ({
+        '--pill-top': stops.top,
+        '--pill-bot': stops.bot,
+        '--pill-border': derivedBorderColor(backdrop),
+      } as CSSProperties)
+    : undefined
+
   return (
-    <div className="widget" onClick={openPanel}>
+    <div className="widget" onClick={openPanel} style={rootStyle}>
       <Widget bpm={bpm} status={status} />
       {/* Always mounted so the native dialog can animate its exit;
           visibility is driven by the `open` prop (showModal/close). */}
