@@ -186,3 +186,32 @@ describe('backdrop color persistence', () => {
     expect(loadSettings()).not.toHaveProperty('backdrop')
   })
 })
+
+describe('heartbeat setting', () => {
+  it('defaults to enabled when nothing is stored', () => {
+    expect(loadSettings().heartbeat).toBe(true)
+  })
+
+  it('round-trips an explicit false and true', () => {
+    saveSettings({ endpoint: DEFAULT_ENDPOINT, format: 'text', heartbeat: false })
+    expect(loadSettings().heartbeat).toBe(false)
+    saveSettings({ endpoint: DEFAULT_ENDPOINT, format: 'text', heartbeat: true })
+    expect(loadSettings().heartbeat).toBe(true)
+  })
+
+  it('degrades an invalid stored value to enabled', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ heartbeat: 'nope' }))
+    expect(loadSettings().heartbeat).toBe(true)
+  })
+
+  it('loads legacy settings without the heartbeat key as enabled', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ endpoint: 'http://old.example/bpm', format: 'json' }),
+    )
+    const loaded = loadSettings()
+    expect(loaded.heartbeat).toBe(true)
+    expect(loaded.endpoint).toBe('http://old.example/bpm')
+    expect(loaded.format).toBe('json')
+  })
+})
